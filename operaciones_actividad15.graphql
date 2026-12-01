@@ -1,0 +1,133 @@
+# Operaciones GraphQL de la Unidad III, Actividad 4 (Actividad #15):
+# visualización gráfica de información financiera.
+# Encabezado en todas, salvo login:  Authorization: Bearer <token>
+# Ninguna recibe companyId ni actorCompanyUserId: la empresa sale del token.
+# Las series exigen accounts.read y transactions.read.
+# Variables de ejemplo en variables_actividad15/. El accountId sale de la
+# base del equipo: confírmenlo primero con la query CuentasDeLaEmpresa.
+
+mutation IniciarSesion($input: LoginInput!) {
+  login(input: $input) {
+    token
+    user {
+      id
+      name
+      email
+    }
+  }
+}
+
+# Empresa de la sesión (para el companyId de la query de cuentas).
+query Sesion {
+  me {
+    company {
+      id
+      name
+    }
+    role {
+      code
+    }
+    permissions
+  }
+}
+
+# Opciones del selector de cuenta.
+query CuentasDeLaEmpresa($companyId: Int!) {
+  accounts(companyId: $companyId, activeOnly: false) {
+    id
+    name
+    accountType
+    isActive
+  }
+}
+
+# 2.1 Gráfica por cuenta: un punto por día. El último saldo debe coincidir
+# con accountBalance.closingBalance (se piden juntos para compararlos).
+query SerieDeCuenta($accountId: ID!, $fromDate: Date!, $toDate: Date!) {
+  accountFinancialSeries(
+    accountId: $accountId
+    fromDate: $fromDate
+    toDate: $toDate
+  ) {
+    accountId
+    accountName
+    currency
+    fromDate
+    toDate
+    openingBalance
+    closingBalance
+    points {
+      date
+      totalIncome
+      totalExpense
+      net
+      balance
+    }
+  }
+  accountBalance(accountId: $accountId, fromDate: $fromDate, toDate: $toDate) {
+    openingBalance
+    closingBalance
+    isInRed
+  }
+}
+
+# 3.1 Gráfica global: empieza en generalBalance.openingBalance y termina en
+# generalBalance.closingBalance.
+query SerieDeEmpresa($fromDate: Date!, $toDate: Date!) {
+  companyFinancialSeries(fromDate: $fromDate, toDate: $toDate) {
+    companyId
+    currency
+    fromDate
+    toDate
+    openingBalance
+    closingBalance
+    points {
+      date
+      totalIncome
+      totalExpense
+      net
+      balance
+    }
+  }
+  generalBalance(fromDate: $fromDate, toDate: $toDate) {
+    openingBalance
+    totalIncome
+    totalExpense
+    profit
+    closingBalance
+    isInRed
+    accountsInRed
+  }
+}
+
+# 2.2 Comparación de cuentas (G06): la suma de closingBalance de las cuentas
+# debe ser igual a generalBalance.closingBalance.
+query ComparacionDeCuentas($fromDate: Date!, $toDate: Date!) {
+  generalBalance(fromDate: $fromDate, toDate: $toDate) {
+    closingBalance
+    accounts {
+      accountId
+      accountName
+      openingBalance
+      closingBalance
+      isInRed
+    }
+  }
+}
+
+# G10: un movimiento válido nuevo. Después, Actualizar en la gráfica.
+mutation NuevoMovimiento($input: CreateTransactionInput!) {
+  createTransaction(input: $input) {
+    id
+    amount
+    transactionDate
+  }
+}
+
+# Para dejar los datos como estaban después de G10 (baja lógica).
+mutation BajaDeMovimiento($transactionId: Int!) {
+  deleteTransaction(transactionId: $transactionId) {
+    id
+    isActive
+  }
+}

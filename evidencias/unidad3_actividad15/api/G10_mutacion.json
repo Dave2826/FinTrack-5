@@ -1,0 +1,9 @@
+{
+  "data": {
+    "createTransaction": {
+      "id": 99,
+      "amount": "250.00",
+      "transactionDate": "2026-10-30T12:00:00"
+    }
+  }
+}

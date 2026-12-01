@@ -8,6 +8,8 @@ from strawberry.types import Info
 
 from services.balance_service import (
     account_balance_service,
+    account_financial_series_service,
+    company_financial_series_service,
     general_balance_service,
 )
 
@@ -307,6 +309,75 @@ class GeneralBalance:
                 AccountBalance.from_result(cuenta)
                 for cuenta in balance.accounts
             ],
+        )
+
+
+@strawberry.type
+class FinancialPoint:
+    """Un día de la serie: totales del día y saldo acumulado al cierre."""
+
+    date: date
+    total_income: Decimal
+    total_expense: Decimal
+    net: Decimal
+    balance: Decimal
+
+    @staticmethod
+    def from_result(punto):
+        return FinancialPoint(
+            date=punto.date,
+            total_income=punto.total_income,
+            total_expense=punto.total_expense,
+            net=punto.net,
+            balance=punto.balance,
+        )
+
+
+@strawberry.type
+class AccountFinancialSeries:
+    account_id: strawberry.ID
+    account_name: str
+    currency: str
+    from_date: date
+    to_date: date
+    opening_balance: Decimal
+    closing_balance: Decimal
+    points: list[FinancialPoint]
+
+    @staticmethod
+    def from_result(serie):
+        return AccountFinancialSeries(
+            account_id=strawberry.ID(str(serie.account_id)),
+            account_name=serie.account_name,
+            currency=serie.currency,
+            from_date=serie.from_date,
+            to_date=serie.to_date,
+            opening_balance=serie.opening_balance,
+            closing_balance=serie.closing_balance,
+            points=[FinancialPoint.from_result(p) for p in serie.points],
+        )
+
+
+@strawberry.type
+class CompanyFinancialSeries:
+    company_id: strawberry.ID
+    currency: str
+    from_date: date
+    to_date: date
+    opening_balance: Decimal
+    closing_balance: Decimal
+    points: list[FinancialPoint]
+
+    @staticmethod
+    def from_result(serie):
+        return CompanyFinancialSeries(
+            company_id=strawberry.ID(str(serie.company_id)),
+            currency=serie.currency,
+            from_date=serie.from_date,
+            to_date=serie.to_date,
+            opening_balance=serie.opening_balance,
+            closing_balance=serie.closing_balance,
+            points=[FinancialPoint.from_result(p) for p in serie.points],
         )
 
 
@@ -931,6 +1002,53 @@ class Query:
         )
 
         return GeneralBalance.from_result(balance)
+
+    @strawberry.field
+    def account_financial_series(
+        self,
+        info: Info,
+        account_id: strawberry.ID,
+        from_date: date,
+        to_date: date,
+    ) -> AccountFinancialSeries:
+        """Serie diaria de una cuenta de la empresa del token (A15)."""
+
+        identidad = _identidad(info)
+
+        db = info.context["db"]
+
+        serie = account_financial_series_service(
+            db,
+            identidad.id,
+            _a_entero(account_id, "accountId"),
+            from_date,
+            to_date,
+        )
+
+        return AccountFinancialSeries.from_result(serie)
+
+    @strawberry.field
+    def company_financial_series(
+        self,
+        info: Info,
+        from_date: date,
+        to_date: date,
+    ) -> CompanyFinancialSeries:
+        """Serie diaria de la empresa del token; no recibe companyId (A15)."""
+
+        identidad = _identidad(info)
+
+        db = info.context["db"]
+
+        serie = company_financial_series_service(
+            db,
+            identidad.id,
+            identidad.company_id,
+            from_date,
+            to_date,
+        )
+
+        return CompanyFinancialSeries.from_result(serie)
 
     @strawberry.field
     def list_roles(

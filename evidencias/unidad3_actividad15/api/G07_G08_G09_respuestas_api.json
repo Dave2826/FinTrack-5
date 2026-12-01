@@ -1,0 +1,88 @@
+{
+  "G07_consulta_lee_serie": "74745.60",
+  "G07_consulta_intenta_escribir": {
+    "data": null,
+    "errors": [
+      {
+        "message": "El rol no tiene el permiso transactions.write",
+        "locations": [
+          {
+            "line": 1,
+            "column": 38
+          }
+        ],
+        "path": [
+          "createTransaction"
+        ]
+      }
+    ]
+  },
+  "G08_sin_token": {
+    "data": null,
+    "errors": [
+      {
+        "message": "Usuario no autenticado",
+        "locations": [
+          {
+            "line": 1,
+            "column": 26
+          }
+        ],
+        "path": [
+          "companyFinancialSeries"
+        ]
+      }
+    ]
+  },
+  "G08_token_invalido": {
+    "data": null,
+    "errors": [
+      {
+        "message": "Token inválido o expirado",
+        "locations": [
+          {
+            "line": 1,
+            "column": 26
+          }
+        ],
+        "path": [
+          "companyFinancialSeries"
+        ]
+      }
+    ]
+  },
+  "G09_admin_b01_pide_cuenta_de_otra_empresa": {
+    "data": null,
+    "errors": [
+      {
+        "message": "La cuenta no existe",
+        "locations": [
+          {
+            "line": 1,
+            "column": 33
+          }
+        ],
+        "path": [
+          "accountFinancialSeries"
+        ]
+      }
+    ]
+  },
+  "G09_cuenta_inexistente_misma_respuesta": {
+    "data": null,
+    "errors": [
+      {
+        "message": "La cuenta no existe",
+        "locations": [
+          {
+            "line": 1,
+            "column": 33
+          }
+        ],
+        "path": [
+          "accountFinancialSeries"
+        ]
+      }
+    ]
+  }
+}

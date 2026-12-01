@@ -19,7 +19,8 @@
     "@apollo/client": "^3.14.1",
     "graphql": "^16.15.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",

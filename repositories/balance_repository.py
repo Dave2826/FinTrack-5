@@ -12,7 +12,7 @@ intervienen en el calculo y podrian multiplicar filas e importes.
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import and_, case, func
+from sqlalchemy import Date, and_, case, cast, func
 from sqlalchemy.orm import Session
 
 from models.account import Account
@@ -93,5 +93,57 @@ def list_account_balance_rows(
 
     if account_id is not None:
         consulta = consulta.filter(Account.id == account_id)
+
+    return consulta.all()
+
+
+def list_daily_movement_rows(
+    db: Session,
+    company_id: int,
+    from_datetime: datetime,
+    to_datetime: datetime,
+    account_id: int | None = None,
+) -> list:
+    """Totales diarios de ingresos y egresos (Unidad III, Actividad 15).
+
+    Agrupa por el día de ``transaction_date`` dentro de
+    ``[from_datetime, to_datetime)``. Solo cuenta movimientos activos de
+    cuentas de la empresa indicada; con ``account_id`` se limita a esa
+    cuenta. Devuelve únicamente los días que tienen movimientos; el
+    servicio completa los días vacíos con cero.
+    """
+
+    dia = cast(Transaction.transaction_date, Date)
+
+    def _suma(tipo: TransactionType):
+        return func.coalesce(
+            func.sum(
+                case(
+                    (Transaction.transaction_type == tipo, Transaction.amount),
+                    else_=CERO,
+                )
+            ),
+            CERO,
+        )
+
+    consulta = (
+        db.query(
+            dia.label("day"),
+            _suma(TransactionType.INCOME).label("total_income"),
+            _suma(TransactionType.EXPENSE).label("total_expense"),
+        )
+        .join(Account, Account.id == Transaction.account_id)
+        .filter(
+            Account.company_id == company_id,
+            Transaction.is_active.is_(True),
+            Transaction.transaction_date >= from_datetime,
+            Transaction.transaction_date < to_datetime,
+        )
+        .group_by(dia)
+        .order_by(dia)
+    )
+
+    if account_id is not None:
+        consulta = consulta.filter(Transaction.account_id == account_id)
 
     return consulta.all()

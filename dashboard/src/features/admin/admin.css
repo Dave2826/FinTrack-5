@@ -92,21 +92,26 @@
 .dashboard-header__company-name {
   margin: var(--space-1) 0 0;
   font-weight: 700;
-  color: var(--color-ink);
+  /* El encabezado es oscuro: texto claro para que se lea al proyectar. */
+  color: #ecfdf5;
+}
+
+.dashboard-header__identity .eyebrow {
+  color: #99f6e4;
 }
 
 .dashboard-header__company-name + .dashboard-header__company {
   margin-top: 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--color-muted);
+  color: #a7d8cf;
 }
 
 .dashboard-header__role {
   margin: var(--space-1) 0 0;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--color-brand-strong);
+  color: #99f6e4;
 }
 
 /* Barra de herramientas -------------------------------------------------- */

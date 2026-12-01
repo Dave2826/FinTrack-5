@@ -1,0 +1,10 @@
+{
+  "input": {
+    "accountId": 0,
+    "conceptId": 0,
+    "transactionType": "INCOME",
+    "amount": "250.00",
+    "transactionDate": "2026-10-30T12:00:00",
+    "shortDescription": "G10 ingreso de demostración"
+  }
+}

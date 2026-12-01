@@ -13,7 +13,10 @@ from decimal import Decimal, ROUND_HALF_UP
 from sqlalchemy.orm import Session
 
 from repositories.account_repository import get_account
-from repositories.balance_repository import list_account_balance_rows
+from repositories.balance_repository import (
+    list_account_balance_rows,
+    list_daily_movement_rows,
+)
 from services.authorization_service import exigir_permiso
 
 
@@ -228,4 +231,228 @@ def general_balance_service(
         is_in_red=closing_balance < CERO,
         currency=MONEDA,
         accounts=balances,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Series diarias para las gráficas (Unidad III, Actividad 15)
+# ---------------------------------------------------------------------------
+
+# Una serie diaria tiene un punto por día. El límite evita respuestas
+# desproporcionadas si el cliente envía un periodo de varios años.
+MAX_DIAS_SERIE = 366
+
+
+@dataclass(frozen=True)
+class FinancialPointResult:
+    date: date
+    total_income: Decimal
+    total_expense: Decimal
+    net: Decimal
+    balance: Decimal
+
+
+@dataclass(frozen=True)
+class AccountFinancialSeriesResult:
+    account_id: int
+    account_name: str
+    currency: str
+    from_date: date
+    to_date: date
+    opening_balance: Decimal
+    closing_balance: Decimal
+    points: list[FinancialPointResult]
+
+
+@dataclass(frozen=True)
+class CompanyFinancialSeriesResult:
+    company_id: int
+    currency: str
+    from_date: date
+    to_date: date
+    opening_balance: Decimal
+    closing_balance: Decimal
+    points: list[FinancialPointResult]
+
+
+def _a_fecha(valor) -> date:
+    if isinstance(valor, datetime):
+        return valor.date()
+    return valor
+
+
+def _validar_periodo_serie(from_date: date, to_date: date) -> None:
+    dias = (_a_fecha(to_date) - _a_fecha(from_date)).days + 1
+
+    if dias > MAX_DIAS_SERIE:
+        raise ValueError(
+            f"El periodo de la gráfica no puede exceder {MAX_DIAS_SERIE} días"
+        )
+
+
+def construir_puntos(
+    from_date: date,
+    to_date: date,
+    opening_balance: Decimal,
+    filas_diarias,
+) -> list[FinancialPointResult]:
+    """Arma un punto por día, en orden ascendente.
+
+    Los días sin movimientos tienen ingresos y egresos en 0.00 y conservan
+    el saldo del día anterior. El saldo parte de ``opening_balance`` y cada
+    día agrega su ``net``. Todo el cálculo usa ``Decimal``.
+    """
+
+    por_dia = {
+        _a_fecha(fila.day): (
+            _cuantizar(fila.total_income),
+            _cuantizar(fila.total_expense),
+        )
+        for fila in filas_diarias
+    }
+
+    puntos: list[FinancialPointResult] = []
+    saldo = _cuantizar(opening_balance)
+    dia = _a_fecha(from_date)
+    ultimo = _a_fecha(to_date)
+
+    while dia <= ultimo:
+        ingresos, egresos = por_dia.get(dia, (CERO, CERO))
+        neto = _cuantizar(ingresos - egresos)
+        saldo = _cuantizar(saldo + neto)
+
+        puntos.append(
+            FinancialPointResult(
+                date=dia,
+                total_income=ingresos,
+                total_expense=egresos,
+                net=neto,
+                balance=saldo,
+            )
+        )
+        dia += timedelta(days=1)
+
+    return puntos
+
+
+def _verificar_cierre(
+    puntos: list[FinancialPointResult],
+    opening_balance: Decimal,
+    closing_balance: Decimal,
+) -> None:
+    """El último saldo de la serie debe coincidir con el balance."""
+
+    final = puntos[-1].balance if puntos else opening_balance
+
+    if final != closing_balance:
+        raise RuntimeError(
+            "La serie diaria no coincide con el balance del periodo"
+        )
+
+
+def account_financial_series_service(
+    db: Session,
+    actor_company_user_id: int,
+    account_id: int,
+    from_date: date,
+    to_date: date,
+) -> AccountFinancialSeriesResult:
+    """Serie diaria de una cuenta de la empresa autenticada.
+
+    Reutiliza ``account_balance_service``: aplica las mismas reglas de
+    permisos (accounts.read y transactions.read), rechaza la cuenta ajena
+    con el mismo mensaje que una inexistente y calcula los saldos inicial
+    y final con la misma consulta del balance.
+    """
+
+    _validar_periodo_serie(from_date, to_date)
+
+    balance = account_balance_service(
+        db,
+        actor_company_user_id,
+        account_id,
+        from_date,
+        to_date,
+    )
+
+    inicio, fin_exclusivo = _limites_utc(from_date, to_date)
+    account = get_account(db, balance.account_id)
+
+    filas = list_daily_movement_rows(
+        db,
+        company_id=account.company_id,
+        from_datetime=inicio,
+        to_datetime=fin_exclusivo,
+        account_id=balance.account_id,
+    )
+
+    puntos = construir_puntos(
+        from_date,
+        to_date,
+        balance.opening_balance,
+        filas,
+    )
+    _verificar_cierre(puntos, balance.opening_balance, balance.closing_balance)
+
+    return AccountFinancialSeriesResult(
+        account_id=balance.account_id,
+        account_name=balance.account_name,
+        currency=MONEDA,
+        from_date=_a_fecha(from_date),
+        to_date=_a_fecha(to_date),
+        opening_balance=balance.opening_balance,
+        closing_balance=balance.closing_balance,
+        points=puntos,
+    )
+
+
+def company_financial_series_service(
+    db: Session,
+    actor_company_user_id: int,
+    company_id: int,
+    from_date: date,
+    to_date: date,
+) -> CompanyFinancialSeriesResult:
+    """Serie diaria de todas las cuentas de la empresa autenticada.
+
+    ``company_id`` sale del token (resolver); el cliente no lo envía. Los
+    saldos inicial y final salen de ``general_balance_service``, de modo
+    que el último punto coincide con ``generalBalance.closingBalance``.
+    """
+
+    _validar_periodo_serie(from_date, to_date)
+
+    balance = general_balance_service(
+        db,
+        actor_company_user_id,
+        company_id,
+        from_date,
+        to_date,
+    )
+
+    inicio, fin_exclusivo = _limites_utc(from_date, to_date)
+
+    filas = list_daily_movement_rows(
+        db,
+        company_id=company_id,
+        from_datetime=inicio,
+        to_datetime=fin_exclusivo,
+    )
+
+    puntos = construir_puntos(
+        from_date,
+        to_date,
+        balance.opening_balance,
+        filas,
+    )
+    _verificar_cierre(puntos, balance.opening_balance, balance.closing_balance)
+
+    return CompanyFinancialSeriesResult(
+        company_id=company_id,
+        currency=MONEDA,
+        from_date=_a_fecha(from_date),
+        to_date=_a_fecha(to_date),
+        opening_balance=balance.opening_balance,
+        closing_balance=balance.closing_balance,
+        points=puntos,
     )
