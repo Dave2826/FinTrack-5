@@ -106,6 +106,7 @@ Para preparar o limpiar los datos ficticios (mismas guardas; la limpieza simula 
 
     docker exec -e PYTHONPATH=/app fintrack5-test-api python -m unittest tests.test_actividad13 -v              # Unidad III, Act. 13: 14/14 OK
     docker exec -e PYTHONPATH=/app fintrack5-test-api python -m unittest tests.test_bootstrap_fintrack_demo -v  # Bootstrap FinTrack Demo: 4/4 OK
+    docker exec -e PYTHONPATH=/app fintrack5-test-api python -m unittest tests.test_actividad15 -v              # Unidad III, Act. 15: 13/13 OK
 
 El frontend tiene su propia validación, desde `dashboard/`:
 
@@ -327,6 +328,33 @@ Guía completa: [`docs/unidad3_actividad14/README.md`](docs/unidad3_actividad14/
 Evidencias: [`evidencias/unidad3_actividad14/evidencias.md`](evidencias/unidad3_actividad14/evidencias.md).
 Operaciones GraphQL: `operaciones_actividad14.graphql` y `variables_actividad14/`.
 
+## Gráficas financieras — Unidad III, Actividad 4 (Actividad #15)
+
+La misma aplicación agrega el grupo **Gráficas** al menú, con dos vistas:
+
+- **Por cuenta** (`#/graficas/cuenta`): ingresos y egresos diarios con la
+  línea del saldo acumulado de la cuenta elegida, y la comparación del saldo
+  inicial y final de todas las cuentas (barras horizontales; los saldos
+  negativos van en rojo y con texto).
+- **Empresa** (`#/graficas/empresa`): la gráfica global de todas las cuentas
+  junto a los indicadores de la actividad 1.
+- **Backend:** dos consultas nuevas, `accountFinancialSeries` y
+  `companyFinancialSeries`. Devuelven un punto por día con `Decimal` y exigen
+  `accounts.read` y `transactions.read`. La empresa sale del token y el último
+  saldo coincide con el balance. No hay migración nueva.
+- **Biblioteca:** Recharts 3. Después de actualizar el código hay que correr
+  `npm install` en `dashboard/` y reconstruir la imagen de la API
+  (`docker compose up -d --build`).
+- **Datos:** el conjunto de control B01 y el conjunto de visualización
+  `scripts/datos_visualizacion_a15.py` (semilla fija, 30 días). Detalle en
+  [`datos_demo.md`](datos_demo.md).
+
+Guía completa: [`docs/unidad3_actividad15/README.md`](docs/unidad3_actividad15/README.md).
+Guion de la exposición: [`docs/unidad3_actividad15/guion_exposicion.md`](docs/unidad3_actividad15/guion_exposicion.md).
+Evidencias G01–G10: [`evidencias/unidad3_actividad15/evidencias.md`](evidencias/unidad3_actividad15/evidencias.md).
+Reporte técnico: `docs/unidad3_actividad15/reporte_actividad_15_equipo.pdf`.
+Operaciones GraphQL: `operaciones_actividad15.graphql` y `variables_actividad15/`.
+
 ### Documentación y entregables de la Unidad III
 
 - [`dashboard/README.md`](dashboard/README.md): referencia técnica del frontend.
@@ -344,6 +372,7 @@ Operaciones GraphQL: `operaciones_actividad14.graphql` y `variables_actividad14/
 | 5 | Contrato GraphQL para configurar permisos (`permissionCatalog`, `previewRolePermissions`, `setRolePermissions`) | Suite 18/18; evidencias E01–E10 y cierre de publicación | [`evidencias/actividad5_configuracion_permisos/`](evidencias/actividad5_configuracion_permisos/), [`evidencias.md`](evidencias.md) |
 | 6 | Control de acceso según el rol: identidad desde JWT | Suite 20/20; evidencias E01–E10 | [`evidencias/actividad6_control_acceso/`](evidencias/actividad6_control_acceso/) |
 | 7 | Balances por cuenta y balance general (`accountBalance`, `generalBalance`) | Implementado; suite B01–B16 16/16 en el entorno Docker aislado | [`evidencias_actividad7.md`](evidencias_actividad7.md), [`B01_B16.txt`](evidencias/actividad7/B01_B16.txt) |
+| Unidad III – 4 (#15) | Gráficas por cuenta y de la empresa (`accountFinancialSeries`, `companyFinancialSeries`, Recharts) | Backend 13/13 (G01–G10); dashboard 171/171 pruebas, lint, typecheck y build correctos | [`evidencias/unidad3_actividad15/`](evidencias/unidad3_actividad15/) |
 | Unidad III – 1 | Dashboard financiero conectado a GraphQL (login, balance por periodo, indicadores, indicador global de riesgo, cuentas) | Implementado y validado: lint y typecheck sin errores, 140/140 pruebas, build correcto; conjunto B01 real y flujo de token inválido | [`evidencias/unidad3_actividad1_dashboard/`](evidencias/unidad3_actividad1_dashboard/) |
 
 Notas: las 30 operaciones protegidas de la Actividad 6 conservan la llamada a `exigir_permiso` sobre un catálogo global de roles y permisos, y `createCompany` y el primer `createCompanyAdmin` no están expuestos como operaciones GraphQL. Las evidencias E01–E10 de la Actividad 5 se capturaron con su contrato histórico (`actorCompanyUserId`); `operaciones.graphql` y `variables/` se actualizaron al contrato autenticado. El enunciado menciona MySQL, pero el proyecto conserva PostgreSQL 16.

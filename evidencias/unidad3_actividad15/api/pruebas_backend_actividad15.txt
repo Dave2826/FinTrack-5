@@ -1,0 +1,15 @@
+test_01_g01_banco_termina_en_1800 (tests.test_actividad15.Actividad15Tests.test_01_g01_banco_termina_en_1800) ... ok
+test_02_g02_caja_termina_en_rojo (tests.test_actividad15.Actividad15Tests.test_02_g02_caja_termina_en_rojo) ... ok
+test_03_g03_ahorro_sin_movimientos (tests.test_actividad15.Actividad15Tests.test_03_g03_ahorro_sin_movimientos) ... ok
+test_04_g04_empresa_termina_en_1600 (tests.test_actividad15.Actividad15Tests.test_04_g04_empresa_termina_en_1600) ... ok
+test_05_g05_otro_periodo_cambia_la_serie (tests.test_actividad15.Actividad15Tests.test_05_g05_otro_periodo_cambia_la_serie) ... ok
+test_06_g06_suma_de_cierres_igual_al_cierre_general (tests.test_actividad15.Actividad15Tests.test_06_g06_suma_de_cierres_igual_al_cierre_general) ... ok
+test_07_g07_consulta_lee_las_graficas_y_no_escribe (tests.test_actividad15.Actividad15Tests.test_07_g07_consulta_lee_las_graficas_y_no_escribe) ... ok
+test_08_g08_sin_token_o_token_invalido (tests.test_actividad15.Actividad15Tests.test_08_g08_sin_token_o_token_invalido) ... ok
+test_09_g09_cuenta_de_otra_empresa_se_rechaza (tests.test_actividad15.Actividad15Tests.test_09_g09_cuenta_de_otra_empresa_se_rechaza) ... ok
+test_10_g10_nuevo_movimiento_cambia_barra_y_saldo (tests.test_actividad15.Actividad15Tests.test_10_g10_nuevo_movimiento_cambia_barra_y_saldo) ... ok
+test_11_movimiento_inactivo_no_participa (tests.test_actividad15.Actividad15Tests.test_11_movimiento_inactivo_no_participa) ... ok
+test_12_periodo_invalido (tests.test_actividad15.Actividad15Tests.test_12_periodo_invalido) ... ok
+test_dias_vacios_conservan_el_saldo_y_usan_decimal (tests.test_actividad15.SerieUnitariaTests.test_dias_vacios_conservan_el_saldo_y_usan_decimal) ... ok
+Ran 13 tests in 1.338s
+OK

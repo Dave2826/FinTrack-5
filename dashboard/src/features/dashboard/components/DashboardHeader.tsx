@@ -35,13 +35,18 @@ function getCompanyLabel(): string {
 
 interface DashboardHeaderProps {
   /** Sección activa del menú; cambia el título, no la sesión. */
-  section?: 'financiero' | 'administrativo'
+  section?: 'financiero' | 'administrativo' | 'graficas'
 }
 
 export function DashboardHeader({ section = 'financiero' }: DashboardHeaderProps) {
   const { user, expiresAt, logout } = useAuth()
   const { info } = useSessionInfo()
-  const isAdminSection = section === 'administrativo'
+  const titles = {
+    financiero: ['Panel financiero', 'Dashboard financiero'],
+    graficas: ['Análisis financiero', 'Gráficas financieras'],
+    administrativo: ['Panel de administración', 'Dashboard administrativo'],
+  } as const
+  const [eyebrow, heading] = titles[section]
   const [isSigningOut, setIsSigningOut] = useState(false)
 
   async function handleLogout() {
@@ -65,12 +70,8 @@ export function DashboardHeader({ section = 'financiero' }: DashboardHeaderProps
       </div>
 
       <div className="dashboard-header__identity">
-        <p className="eyebrow">
-          {isAdminSection ? 'Panel de administración' : 'Panel financiero'}
-        </p>
-        <h1 className="dashboard-header__title">
-          {isAdminSection ? 'Dashboard administrativo' : 'Dashboard financiero'}
-        </h1>
+        <p className="eyebrow">{eyebrow}</p>
+        <h1 className="dashboard-header__title">{heading}</h1>
         {info ? (
           <p className="dashboard-header__company-name">{info.company.name}</p>
         ) : null}

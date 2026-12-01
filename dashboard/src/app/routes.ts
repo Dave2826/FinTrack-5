@@ -5,6 +5,8 @@
 
 export type AppRoute =
   | 'financiero'
+  | 'graficas/cuenta'
+  | 'graficas/empresa'
   | 'admin/usuarios'
   | 'admin/cuentas'
   | 'admin/conceptos'
@@ -14,6 +16,8 @@ export const DEFAULT_ROUTE: AppRoute = 'financiero'
 
 const ROUTES: readonly AppRoute[] = [
   'financiero',
+  'graficas/cuenta',
+  'graficas/empresa',
   'admin/usuarios',
   'admin/cuentas',
   'admin/conceptos',
@@ -27,6 +31,10 @@ export function parseRoute(hash: string): AppRoute {
     return 'admin/usuarios'
   }
 
+  if (value === 'graficas') {
+    return 'graficas/cuenta'
+  }
+
   return (ROUTES as readonly string[]).includes(value)
     ? (value as AppRoute)
     : DEFAULT_ROUTE
@@ -38,4 +46,8 @@ export function routeHref(route: AppRoute): string {
 
 export function isAdminRoute(route: AppRoute): boolean {
   return route.startsWith('admin/')
+}
+
+export function isChartsRoute(route: AppRoute): boolean {
+  return route.startsWith('graficas/')
 }

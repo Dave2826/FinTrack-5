@@ -1,8 +1,7 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useGeneralBalance } from '../../hooks/useGeneralBalance'
 import type { BalanceError } from '../../lib/balanceErrors'
-import { getDefaultUtcMonthRange } from '../../lib/dateRange'
-import type { DateRange } from '../../lib/dateRange'
+import { usePeriod } from '../../period/usePeriod'
 import { AccountsTable } from './components/AccountsTable'
 import { BalanceSummary } from './components/BalanceSummary'
 import { DateRangeFilter } from './components/DateRangeFilter'
@@ -21,9 +20,8 @@ const RETRYABLE_ERRORS = new Set<BalanceError['kind']>([
  * resuelve `useGeneralBalance`.
  */
 export function DashboardPage() {
-  const [range, setRange] = useState<DateRange>(() =>
-    getDefaultUtcMonthRange(),
-  )
+  // El periodo es compartido con las gráficas (Actividad 15).
+  const { range, setRange } = usePeriod()
 
   const {
     balance,
