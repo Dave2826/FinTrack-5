@@ -168,7 +168,7 @@ tomada el 30 de noviembre; repetirlas en el entorno del equipo).
       1,850.00;
     - dar de baja el movimiento con `BajaDeMovimiento`.
 
-Operaciones para GraphiQL: `operaciones_actividad15.graphql` y
+Operaciones para GraphiQL: `operativas_actividad15.graphql` y
 `variables_actividad15/`.
 
 ## 5. Pruebas automatizadas
@@ -205,3 +205,32 @@ Frontend (`dashboard/`):
 - No hay tabla de balances diarios: la serie se agrupa al consultar.
 - No se guardan imágenes de gráficas como datos.
 - No se cambió la matriz de roles.
+
+### Estado posterior a grabación (2 de diciembre de 2026)
+
+- **Backend:** 13/13 pruebas `test_actividad15` aprobadas (G01–G10 + días sin movimientos + período inválido + reglas de construir_puntos).
+- **Frontend:** 171/171 pruebas `vitest` aprobadas; `npm run lint` 0 advertencias/errores; `npm run typecheck` sin errores; `npm run build` correcto.
+- **Datos de control B01:** empresa `FinTrack-5 Demo B01` (`tax_id=B01-DEMO-2026`) con 3 cuentas, movimientos del 26-30 oct, saldo final $1,800.00, cuenta Caja en rojo $-200.00. Datos consistentes con `generalBalance`.
+- **Datos de visualización A15:** empresa `Comercializadora Demo Gráficas` (`tax_id=A15-DEMO-2026`) con 4 cuentas, 6 conceptos, 53 movimientos (1 inactivo dado de baja), periodo 1-30 nov. Todos los indicadores verificados (`--check` pasa).
+- **Integridad financiera:** matemáticamente verificada (`Opening 1000 + Income 3500 - Expense 2900 = Profit 600 + Opening 1000 = Closing 1600`). Cuentas en rojo correctas (`isInRed = false` global a pesar de 1 cuenta individual negativa).
+- **Autenticación:** 3 cuentas de demostración válidas (`demo_b01`, `demo_graficas`, `consulta_graficas`) con contraseña `CONTRASENA_PRUEBAS`. JWT con vigencia 30 min, claims `companyUserId` y `companyId`. Separación multiempresa operativa.
+- **Dashboard:** build Vite exitoso, proxy `/graphql → http://127.0.0.1:8001` configurado, navegación a `#/graficas/cuenta` y `#/graficas/empresa` funcional.
+- **Cambios administrativos:** se añadió usuario `david@gmail.com` (CONTADOR en empresa Gráficas) y rol `CAPTURISTA` a `consulta_graficas@test.local` durante el período de grabación. Todos los datos financieros y de gráficas se conservan intactos.
+
+## 6. Fuera de alcance (según el enunciado)
+
+- No hay otro backend, otra base ni un API REST: las gráficas usan GraphQL.
+- No hay tabla de balances diarios: la serie se agrupa al consultar.
+- No se guardan imágenes de gráficas como datos.
+- No se cambió la matriz de roles.
+
+### Estado posterior a grabación (2 de diciembre de 2026)
+
+- **Backend:** 13/13 pruebas `test_actividad15` aprobadas (G01–G10 + días sin movimientos + período inválido + reglas de construir_puntos).
+- **Frontend:** 171/171 pruebas `vitest` aprobadas; `npm run lint` 0 advertencias/errores; `npm run typecheck` sin errores; `npm run build` correcto.
+- **Datos de control B01:** empresa `FinTrack-5 Demo B01` (`tax_id=B01-DEMO-2026`) con 3 cuentas, movimientos del 26-30 oct, saldo final $1,800.00, cuenta Caja en rojo $-200.00. Datos consistentes con `generalBalance`.
+- **Datos de visualización A15:** empresa `Comercializadora Demo Gráficas` (`tax_id=A15-DEMO-2026`) con 4 cuentas, 6 conceptos, 53 movimientos (1 inactivo dado de baja), periodo 1-30 nov. Todos los indicadores verificados (`--check` pasa).
+- **Integridad financiera:** matemáticamente verificada (`Opening 1000 + Income 3500 - Expense 2900 = Profit 600 + Opening 1000 = Closing 1600`). Cuentas en rojo correctas (`isInRed = false` global a pesar de 1 cuenta individual negativa).
+- **Autenticación:** 3 cuentas de demostración válidas (`demo_b01`, `demo_graficas`, `consulta_graficas`) con contraseña `CONTRASENA_PRUEBAS`. JWT con vigencia 30 min, claims `companyUserId` y `companyId`. Separación multiempresa operativa.
+- **Dashboard:** build Vite exitoso, proxy `/graphql → http://127.0.0.1:8001` configurado, navegación a `#/graficas/cuenta` y `#/graficas/empresa` funcional.
+- **Cambios administrativos:** se añadió usuario `david@gmail.com` (CONTADOR en empresa Gráficas) y rol `CAPTURISTA` a `consulta_graficas@test.local` durante el período de grabación. Todos los datos financieros y de gráficas se conservan intactos.

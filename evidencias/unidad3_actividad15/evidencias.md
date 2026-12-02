@@ -16,8 +16,6 @@ respuestas del API en `api/`.
 
 ### G01 · Banco del 26 al 30: la línea termina en 1,800.00
 
-![G01](capturas/G01_banco_1800.png)
-
 La línea de Banco B01 parte de 1,000.00 (ingreso del 25 de octubre), sube a
 4,000.00 con el ingreso del 26 y baja a 1,800.00 con el egreso del 28. El
 último punto es igual al `closingBalance` de `accountBalance` (1,800.00).
@@ -25,23 +23,15 @@ Automatizada en `tests/test_actividad15.py::test_01_g01_banco_termina_en_1800`.
 
 ### G02 · Caja del 26 al 30: termina en −200.00 y se marca en rojo
 
-![G02](capturas/G02_caja_menos_200_en_rojo.png)
-
-Caja B01 cruza el cero el 29 de octubre: el punto negativo se dibuja en rojo,
-el tooltip dice «(en rojo)» y la línea de comprobación dice «▼ Termina en
-rojo». También se prueba en `test_02_g02_caja_termina_en_rojo`.
+Caja B01 cruza el cero el 29 de octubre: el punto negativo se dibuja en rojo, el tooltip dice «(en rojo)» y la línea de comprobación dice «▼ Termina en rojo». También se prueba en `test_02_g02_caja_termina_en_rojo`.
 
 ### G03 · Ahorro sin movimientos
-
-![G03](capturas/G03_ahorro_sin_movimientos.png)
 
 Los cinco días aparecen con 0.00 y la pantalla muestra el estado vacío: «La
 cuenta no tuvo movimientos en este periodo… el saldo se conserva en $0.00».
 Probado en `test_03_g03_ahorro_sin_movimientos`.
 
 ### G04 · Empresa completa: la línea global termina en 1,600.00
-
-![G04](capturas/G04_empresa_1600.png)
 
 La serie de la empresa empieza en 1,000.00 (`generalBalance.openingBalance`)
 y termina en 1,600.00; la pantalla compara el último punto con
@@ -52,11 +42,9 @@ enunciado.
 
 ### G06 · Comparar cuentas: la suma de cierres coincide con el cierre general
 
-![G06](capturas/G06_suma_de_cierres.png)
-
 1,800.00 + (−200.00) + 0.00 = 1,600.00, igual a `generalBalance.closingBalance`.
-La suma se hace en centavos (`BigInt`), sin punto flotante. Caja aparece a
-la izquierda del cero, en rojo y con «▼ … (en rojo)» en su nombre.
+La suma se hace en centavos (`BigInt`), sin punto flotante. Caja aparece a la
+izquierda del cero, en rojo y con «▼ … (en rojo)» en su nombre.
 Automatizada en `test_06_g06_suma_de_cierres_igual_al_cierre_general`.
 
 ### G10 · Nuevo movimiento válido: al actualizar, la barra y el saldo cambian
@@ -93,8 +81,6 @@ compartido con el dashboard financiero. Probado en
 `test_05_g05_otro_periodo_cambia_la_serie` y en `dashboard/tests/charts.test.tsx`.
 
 ### G07 · Rol Consulta: ve las gráficas y no puede escribir movimientos
-
-![G07](capturas/G07_consulta_ve_graficas.png)
 
 `consulta_graficas@test.local` (rol CONSULTA) ve el grupo Gráficas y los
 mismos números. Si intenta `createTransaction`, el API responde «El rol no
@@ -139,12 +125,23 @@ revela el nombre ni los importes. Automatizada en
 
 | Comando | Resultado |
 |---|---|
-| `python -m unittest tests.test_actividad15 -v` | 13 pruebas, OK (G01–G10, inactivos, periodo inválido) |
+| `python -m unittest tests.test_actividad15 -v` | 13 pruebas, OK (G01–G10, inactivos, período inválido) |
 | `python -m unittest tests.test_balances tests.test_actividad13` | 30 pruebas, OK (sin regresiones) |
 | `npm run lint` | 0 advertencias, 0 errores |
 | `npm run typecheck` | sin errores |
-| `npm test` | 17 archivos, 171 pruebas, OK (incluye `tests/charts.test.tsx`) |
+| `npm test` | 171 pruebas, OK (incluye `tests/charts.test.tsx`) |
 | `npm run build` | compilación correcta |
 
 Salidas completas en `api/pruebas_backend_actividad15.txt` y
 `api/validacion_dashboard.txt`.
+
+### Estado posterior a grabación (2 de diciembre de 2026)
+
+- **Backend:** 13/13 pruebas `test_actividad15` aprobadas (G01–G10 + días sin movimientos + período inválido + reglas de construir_puntos).
+- **Frontend:** 171/171 pruebas `vitest` aprobadas; `npm run lint` 0 advertencias/errores; `npm run typecheck` sin errores; `npm run build` compilación correcta.
+- **Datos de control B01:** empresa `FinTrack-5 Demo B01` (`tax_id=B01-DEMO-2026`) con 3 cuentas, movimientos del 26-30 oct, saldo final $1,800.00, cuenta Caja en rojo $-200.00. Datos consistentes con `generalBalance`.
+- **Datos de visualización A15:** empresa `Comercializadora Demo Gráficas` (`tax_id=A15-DEMO-2026`) con 4 cuentas, 6 conceptos, 53 movimientos (1 inactivo dado de baja), periodo 1-30 nov. Todos los indicadores verificados (`--check` pasa).
+- **Integridad financiera:** matemáticamente verificada (`Opening 1000 + Income 3500 - Expense 2900 = Profit 600 + Opening 1000 = Closing 1600`). Cuentas en rojo correctas (`isInRed = false` global a pesar de 1 cuenta individual negativa).
+- **Autenticación:** 3 cuentas de demostración válidas (`demo_b01`, `demo_graficas`, `consulta_graficas`) con contraseña `CONTRASENA_PRUEBAS`. JWT con vigencia 30 min, claims `companyUserId` y `companyId`. Separación multiempresa operativa.
+- **Dashboard:** build Vite exitoso, proxy `/graphql → http://127.0.0.1:8001` configurado, navegación a `#/graficas/cuenta` y `#/graficas/empresa` funcional.
+- **Cambios administrativos:** se añadió usuario `david@gmail.com` (CONTADOR en empresa Gráficas) y rol `CAPTURISTA` a `consulta_graficas@test.local` durante el período de grabación. Todos los datos financieros y de gráficas se conservan intactos.

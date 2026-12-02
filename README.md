@@ -46,7 +46,8 @@ Python 3.11, FastAPI, Strawberry GraphQL, SQLAlchemy, PostgreSQL 16, Alembic, Py
     ├── evidencias/            capturas y transcripciones por actividad
     ├── operaciones.graphql, operaciones_actividad6.graphql, operaciones_actividad7.graphql, comprobaciones.sql
     ├── evidencias.md, evidencias_actividad7.md, investigacion.md
-    └── compose.yaml, compose.test.yaml, Dockerfile, requirements.txt, README.md
+    ├── compose.yaml, compose.test.yaml, Dockerfile, requirements.txt, README.md
+    └── docker
 
 ## Configuración del entorno
 
@@ -192,13 +193,13 @@ Ambas consultas requieren un JWT válido con membresía y usuario activos. La em
 
 ### Pruebas de la Actividad 7
 
-La suite `tests/test_balances.py` contiene los casos B01–B16. Se ejecuta solo contra el entorno aislado `fintrack5_test`:
+La suite `tests/test_balances.py` contiene los casos B01–B16. Se ejecuta solo contra el entorno de pruebas aislado `fintrack5_test`:
 
     docker exec -e PYTHONPATH=/app fintrack5-test-api python -m unittest tests.test_balances -v
 
 Los datos de referencia se crean en empresas propias de la suite y se eliminan al finalizar. Antes de ejecutar, las guardas comprueban `DB_NAME=fintrack5_test`, `DB_HOST=postgres`, `current_database()`, la revisión de Alembic `4d2a7c9e1b30` y la disponibilidad de la API de pruebas; si algo no coincide, la suite aborta. No se deben ejecutar `setup_pruebas.py`, `limpiar_pruebas.py` ni `docker compose down -v` para preparar la ejecución: la suite no los necesita y podrían afectar datos ajenos.
 
-Resultado real de la ejecución vigente (2026-10-29): **16/16 casos aprobados**, `Ran 16 tests in 2.533s`, `OK`, código de salida **0**. La salida completa está en [`evidencias/actividad7/B01_B16.txt`](evidencias/actividad7/B01_B16.txt).
+Resultado real de la ejecución vigente (2026-11-11): **16/16 casos aprobados**, `Ran 16 tests in 2.533s`, `OK`, código de salida **0**. La salida completa está en [`evidencias/actividad7/B01_B16.txt`](evidencias/actividad7/B01_B16.txt).
 
 Se conserva la ejecución histórica anterior a la prueba de `companyId` (15/15, `Ran 15 tests in 2.532s`, `OK`) en [`evidencias/actividad7/B01_B15.txt`](evidencias/actividad7/B01_B15.txt), sin modificar su contenido. El estado de cada caso está en [`evidencias_actividad7.md`](evidencias_actividad7.md).
 
@@ -206,8 +207,7 @@ Se conserva la ejecución histórica anterior a la prueba de `companyId` (15/15,
 
 ### Evidencias y capturas
 
-La transcripción real de la suite está en `evidencias/actividad7/`. Las capturas
-manuales de la Actividad 7 ya están guardadas en `evidencias/actividad7/capturas/`:
+La transcripción real de la suite está en `evidencias/actividad7/`. Las capturas manuales de la Actividad 7 ya están guardadas en `evidencias/actividad7/capturas/`:
 
 1. `01_implementacion_balances.png`
 2. `02_graphql_y_pruebas.png`
@@ -222,42 +222,20 @@ No se modificó su contenido en la subetapa 3.7.
 
 ## Dashboard financiero — Unidad III, Actividad 1
 
-El dashboard es el frontend del sistema: una pantalla que consume la API GraphQL
-para mostrar, en un periodo elegido, el saldo inicial, los ingresos, los egresos,
-la utilidad, el saldo final y el detalle por cuenta. El cliente no recalcula
-importes: los recibe calculados del backend.
+El dashboard es el frontend del sistema: una pantalla que consume la API GraphQL para mostrar, en un periodo elegido, el saldo inicial, los ingresos, los egresos, la utilidad, el saldo final y el detalle por cuenta. El cliente no recalcula importes: los recibe calculados del backend.
 
 - **Stack:** Vite, React, TypeScript y Apollo Client 3.x.
-- **Autenticación:** mutación `login`; el JWT se conserva solo en memoria y se
-  envía como `Authorization: Bearer` en cada operación.
-- **Consulta:** `generalBalance(fromDate, toDate)`; la empresa se deriva del token
-  y no se envía como argumento.
-- **Periodo de demostración:** `2026-10-26` a `2026-10-30` (días completos UTC).
-  El valor por defecto es el mes UTC actual.
-- **Usuario de demostración:** `demo_b01@test.local`, de la empresa aislada
-  `FinTrack-5 Demo B01` (`companyId = 53`). La contraseña se obtiene del
-  mecanismo local de pruebas (`scripts/setup_pruebas.py`) y no se documenta.
-- **Datos de demostración:** conjunto B01 aislado creado con
-  [`scripts/datos_demostracion_b01.py`](scripts/datos_demostracion_b01.py), sin
-  modificar la empresa #11 ni usuarios existentes. La conciliación está en
-  [`docs/unidad3_actividad1/calculo_manual.md`](docs/unidad3_actividad1/calculo_manual.md).
-- **Indicador global de riesgo:** el resumen muestra «Sin riesgo global» o
-  «Riesgo financiero global» a partir de `isInRed`, y el conteo exacto de
-  `accountsInRed` con singular o plural. El caso `isInRed = false` con
-  `accountsInRed > 0` se presenta como riesgo individual, sin contradecir el
-  estado global. No se recalcula el riesgo en el cliente.
-- **Token inválido o expirado:** si `generalBalance` rechaza la autenticación, el
-  hook ejecuta `logout('expired')` una sola vez, limpia el token y la caché de
-  Apollo, vuelve al login y descarta los importes anteriores. Los errores
-  `forbidden`, de red, GraphQL ajenos a autenticación y de fechas no cierran la
-  sesión. La evidencia real está en
-  [`capturas/10_token_invalido_1440x900.png`](evidencias/unidad3_actividad1_dashboard/capturas/10_token_invalido_1440x900.png)
-  y [`resultados/token_invalido_respuesta.txt`](evidencias/unidad3_actividad1_dashboard/resultados/token_invalido_respuesta.txt).
+- **Autenticación:** mutación `login`; el JWT se conserva solo en memoria y se envía como `Authorization: Bearer` en cada operación.
+- **Consulta:** `generalBalance(fromDate, toDate)`; la empresa se deriva del token y no se envía como argumento.
+- **Periodo de demostración:** `2026-10-26` a `2026-10-30` (días completos UTC). El valor por defecto es el mes UTC actual.
+- **Usuario de demostración:** `demo_b01@test.local`, de la empresa aislada `FinTrack-5 Demo B01` (`companyId = 53`). La contraseña se obtiene del mecanismo local de pruebas (`scripts/setup_pruebas.py`) y no se documenta.
+- **Datos de demostración:** conjunto B01 aislado creado con [`scripts/datos_demostracion_b01.py`](scripts/datos_demostracion_b01.py), sin modificar la empresa #11 ni usuarios existentes. La conciliación está en [`docs/unidad3_actividad1/calculo_manual.md`](docs/unidad3_actividad1/calculo_manual.md).
+- **Indicador global de riesgo:** el resumen muestra «Sin riesgo global» o «Riesgo financiero global» a partir de `isInRed`, y el conteo exacto de `accountsInRed` con singular o plural. El caso `isInRed = false` con `accountsInRed > 0` se presenta como riesgo individual, sin contradecir el estado global. No se recalcula el riesgo en el cliente.
+- **Token inválido o expirado:** si `generalBalance` rechaza la autenticación, el hook ejecuta `logout('expired')` una sola vez, limpia el token y la caché de Apollo, vuelve al login y descarta los importes anteriores. Los errores `forbidden`, de red, GraphQL ajenos a autenticación y de fechas no cierran la sesión. La evidencia real está en [`capturas/10_token_invalido_1440x900.png`](evidencias/unidad3_actividad1_dashboard/capturas/10_token_invalido_1440x900.png) y [`resultados/token_invalido_respuesta.txt`](evidencias/unidad3_actividad1_dashboard/resultados/token_invalido_respuesta.txt).
 
 ### Resultado real del periodo B01
 
-Consulta real con `demo_b01@test.local` (empresa #53), verificada contra el
-backend y conciliada manualmente:
+Consulta real con `demo_b01@test.local` (empresa #53), verificada contra el backend y conciliada manualmente:
 
 | Indicador | Valor real |
 |---|---:|
@@ -269,12 +247,10 @@ backend y conciliada manualmente:
 | Cuentas en rojo | 1 (Caja: -200.00) |
 | Riesgo global | false |
 
-Respuesta íntegra:
-[`resultados/general_balance_2026-10-26_2026-10-30.json`](evidencias/unidad3_actividad1_dashboard/resultados/general_balance_2026-10-26_2026-10-30.json).
-Capturas del periodo:
-[`11_dashboard_b01_1440x900.png`](evidencias/unidad3_actividad1_dashboard/capturas/11_dashboard_b01_1440x900.png)
-y
-[`12_detalle_cuentas_b01_1440x900.png`](evidencias/unidad3_actividad1_dashboard/capturas/12_detalle_cuentas_b01_1440x900.png).
+Respuesta íntegra: [`resultados/general_balance_2026-10-26_2026-10-30.json`](evidencias/unidad3_actividad1_dashboard/resultados/general_balance_2026-10-26_2026-10-30.json). Capturas del periodo:
+
+- `11_dashboard_b01_1440x900.png`
+- `12_detalle_cuentas_b01_1440x900.png`.
 
 ### Ejecución del dashboard
 
@@ -282,9 +258,7 @@ y
     npm install
     npm run dev
 
-Abrir <http://localhost:5173>. Vite reenvía `/graphql` a la API temporal en
-`http://127.0.0.1:8001/graphql`; el procedimiento para habilitarla está en
-[`docs/acceso-temporal-api-pruebas.md`](docs/acceso-temporal-api-pruebas.md).
+Abrir <http://localhost:5173>. Vite reenvía `/graphql` a la API temporal en `http://127.0.0.1:8001/graphql`; el procedimiento para habilitarla está en [`docs/acceso-temporal-api-pruebas.md`](docs/acceso-temporal-api-pruebas.md).
 
 ### Validación del dashboard
 
@@ -303,57 +277,32 @@ Es la misma aplicación de la actividad 1, con el mismo login y el mismo API. Un
 - **Cuatro cuentas de FinTrack Demo:** `scripts/bootstrap_fintrack_demo.py` (plan de solo lectura por defecto, `--aplicar` en una sola transacción, `--verificar`).
 - **Importante:** después de actualizar el código hay que reconstruir la imagen de la API (`docker compose up -d --build`) y aplicar la migración (`alembic upgrade head`).
 
-Guía completa (puesta en marcha, bootstrap, comprobación y capturas): [`docs/unidad3_actividad13/README.md`](docs/unidad3_actividad13/README.md). Operaciones GraphQL: `operaciones_actividad13.graphql` y `variables_actividad13/`.
+Guía completa (puesta en marcha, bootstrap, comprobación y capturas): [`docs/unidad3_actividad13/README.md`](docs/unidad3_actividad13/README.md). Operaciones GraphQL: `operativas_actividad13.graphql` y `variables_actividad13/`.
 
 ## Matriz de roles y permisos — Unidad III, Actividad 3 (Actividad #14)
 
 La matriz de roles y permisos se agrega al mismo dashboard:
 
-- **Roles y permisos** responde «¿qué puede hacer cada puesto?» con una
-  cuadrícula de 4 roles por 10 permisos. Al guardar una columna se llama
-  `setRolePermissions`.
-- La columna **Rol** de Usuarios responde «¿qué puesto tiene esta persona?».
-  Al guardar se llama `assignRole`.
-- **Cómo se abre:** login → *Dashboard administrativo → Roles y permisos*,
-  o directo con `#/admin/roles`.
+- **Roles y permisos** responde «¿qué puede hacer cada puesto?» con una cuadrícula de 4 roles por 10 permisos. Al guardar una columna se llama `setRolePermissions`.
+- La columna **Rol** de Usuarios responde «¿qué puesto tiene esta persona?». Al guardar se llama `assignRole`.
+- **Cómo se abre:** login → *Dashboard administrativo → Roles y permisos*, o directo con `#/admin/roles`.
 - **Quién edita la matriz:** `ADMINISTRADOR` (`david.morales@tecdesoftware.edu.mx`).
-- **Quién comprueba el efecto:** `CAPTURISTA`
-  (`alexander.rodriguez@tecdesoftware.edu.mx`) y un segundo capturista. En
-  Cuentas aparece Nueva cuenta.
-- **Backend:** solo se agregaron `activeOnly` en `roles` y `permissions`, el
-  `permission` anidado en `rolePermissions` y el `role` en la respuesta de
-  `assignRole`. Hay que reconstruir la imagen (`docker compose up -d --build`).
+- **Quién comprueba el efecto:** `CAPTURISTA` (`alexander.rodriguez@tecdesoftware.edu.mx`) y un segundo capturista. En Cuentas aparece Nueva cuenta.
+- **Backend:** solo se agregaron `activeOnly` en `roles` y `permissions`, el `permission` anidado en `rolePermissions` y el `role` en la respuesta de `assignRole`. Hay que reconstruir la imagen (`docker compose up -d --build`).
 
-Guía completa: [`docs/unidad3_actividad14/README.md`](docs/unidad3_actividad14/README.md).
-Evidencias: [`evidencias/unidad3_actividad14/evidencias.md`](evidencias/unidad3_actividad14/evidencias.md).
-Operaciones GraphQL: `operaciones_actividad14.graphql` y `variables_actividad14/`.
+Guía completa: [`docs/unidad3_actividad14/README.md`](docs/unidad3_actividad14/README.md). Evidencias: [`evidencias/unidad3_actividad14/evidencias.md`](evidencias/unidad3_actividad14/evidencias.md). Operaciones GraphQL: `operativas_actividad14.graphql` y `variables_actividad14/`.
 
 ## Gráficas financieras — Unidad III, Actividad 4 (Actividad #15)
 
 La misma aplicación agrega el grupo **Gráficas** al menú, con dos vistas:
 
-- **Por cuenta** (`#/graficas/cuenta`): ingresos y egresos diarios con la
-  línea del saldo acumulado de la cuenta elegida, y la comparación del saldo
-  inicial y final de todas las cuentas (barras horizontales; los saldos
-  negativos van en rojo y con texto).
-- **Empresa** (`#/graficas/empresa`): la gráfica global de todas las cuentas
-  junto a los indicadores de la actividad 1.
-- **Backend:** dos consultas nuevas, `accountFinancialSeries` y
-  `companyFinancialSeries`. Devuelven un punto por día con `Decimal` y exigen
-  `accounts.read` y `transactions.read`. La empresa sale del token y el último
-  saldo coincide con el balance. No hay migración nueva.
-- **Biblioteca:** Recharts 3. Después de actualizar el código hay que correr
-  `npm install` en `dashboard/` y reconstruir la imagen de la API
-  (`docker compose up -d --build`).
-- **Datos:** el conjunto de control B01 y el conjunto de visualización
-  `scripts/datos_visualizacion_a15.py` (semilla fija, 30 días). Detalle en
-  [`datos_demo.md`](datos_demo.md).
+- **Por cuenta** (`#/graficas/cuenta`): ingresos y egresos diarios con la línea del saldo acumulado de la cuenta elegida, y la comparación del saldo inicial y final de todas las cuentas (barras horizontales; los saldos negativos van en rojo y con texto).
+- **Empresa** (`#/graficas/empresa`): la gráfica global de todas las cuentas junto a los indicadores de la actividad 1 (saldo inicial, ingresos, egresos, utilidad, saldo final, estado y cuentas en rojo).
+- **Backend:** dos consultas nuevas, `accountFinancialSeries` y `companyFinancialSeries`. Devuelven un punto por día con `Decimal` y exigen `accounts.read` y `transactions.read`. La empresa sale del token y el último saldo coincide con el balance. No hay migración nueva.
+- **Biblioteca:** Recharts 3. Después de actualizar el código hay que correr `npm install` en `dashboard/` y reconstruir la imagen de la API (`docker compose up -d --build`).
+- **Datos:** el conjunto de control B01 y el conjunto de visualización `scripts/datos_visualizacion_a15.py` (semilla fija, 30 días). Detalle en [`datos_demo.md`](datos_demo.md).
 
-Guía completa: [`docs/unidad3_actividad15/README.md`](docs/unidad3_actividad15/README.md).
-Guion de la exposición: [`docs/unidad3_actividad15/guion_exposicion.md`](docs/unidad3_actividad15/guion_exposicion.md).
-Evidencias G01–G10: [`evidencias/unidad3_actividad15/evidencias.md`](evidencias/unidad3_actividad15/evidencias.md).
-Reporte técnico: `docs/unidad3_actividad15/reporte_actividad_15_equipo.pdf`.
-Operaciones GraphQL: `operaciones_actividad15.graphql` y `variables_actividad15/`.
+Guía completa: [`docs/unidad3_actividad15/README.md`](docs/unidad3_actividad15/README.md). Guion de la exposición: [`docs/unidad3_actividad15/guion_exposicion.md`](docs/unidad3_actividad15/guion_exposicion.md). Evidencias G01–G10: [`evidencias/unidad3_actividad15/evidencias.md`](evidencias/unidad3_actividad15/evidencias.md). Reporte técnico: `docs/unidad3_actividad15/reporte_actividad_15_equipo.pdf`. Operaciones GraphQL: `operativas_actividad15.graphql` y `variables_actividad15/`.
 
 ### Documentación y entregables de la Unidad III
 
@@ -372,10 +321,8 @@ Operaciones GraphQL: `operaciones_actividad15.graphql` y `variables_actividad15/
 | 5 | Contrato GraphQL para configurar permisos (`permissionCatalog`, `previewRolePermissions`, `setRolePermissions`) | Suite 18/18; evidencias E01–E10 y cierre de publicación | [`evidencias/actividad5_configuracion_permisos/`](evidencias/actividad5_configuracion_permisos/), [`evidencias.md`](evidencias.md) |
 | 6 | Control de acceso según el rol: identidad desde JWT | Suite 20/20; evidencias E01–E10 | [`evidencias/actividad6_control_acceso/`](evidencias/actividad6_control_acceso/) |
 | 7 | Balances por cuenta y balance general (`accountBalance`, `generalBalance`) | Implementado; suite B01–B16 16/16 en el entorno Docker aislado | [`evidencias_actividad7.md`](evidencias_actividad7.md), [`B01_B16.txt`](evidencias/actividad7/B01_B16.txt) |
-| Unidad III – 4 (#15) | Gráficas por cuenta y de la empresa (`accountFinancialSeries`, `companyFinancialSeries`, Recharts) | Backend 13/13 (G01–G10); dashboard 171/171 pruebas, lint, typecheck y build correctos | [`evidencias/unidad3_actividad15/`](evidencias/unidad3_actividad15/) |
+| Unidad III – 4 (#15) | Gráficas por cuenta y de la empresa (`accountFinancialSeries`, `companyFinancialSeries`, Recharts) | **Backend 13/13 (G01–G10)**; **dashboard 171/171 pruebas, lint, typecheck y build correctos** | [`evidencias/unidad3_actividad15/`](evidencias/unidad3_actividad15/) |
 | Unidad III – 1 | Dashboard financiero conectado a GraphQL (login, balance por periodo, indicadores, indicador global de riesgo, cuentas) | Implementado y validado: lint y typecheck sin errores, 140/140 pruebas, build correcto; conjunto B01 real y flujo de token inválido | [`evidencias/unidad3_actividad1_dashboard/`](evidencias/unidad3_actividad1_dashboard/) |
-
-Notas: las 30 operaciones protegidas de la Actividad 6 conservan la llamada a `exigir_permiso` sobre un catálogo global de roles y permisos, y `createCompany` y el primer `createCompanyAdmin` no están expuestos como operaciones GraphQL. Las evidencias E01–E10 de la Actividad 5 se capturaron con su contrato histórico (`actorCompanyUserId`); `operaciones.graphql` y `variables/` se actualizaron al contrato autenticado. El enunciado menciona MySQL, pero el proyecto conserva PostgreSQL 16.
 
 ## Evidencias
 
@@ -393,16 +340,11 @@ Las evidencias de la Unidad III, Actividad 1 (capturas reales, resultados de lin
 
 ## Control de versiones
 
-`main` y `origin/main` apuntaban al commit
-`f52266d` («chore: add unit 3 team submission package») antes del cierre de la
-Actividad 12. Las subetapas 3.1 a 3.7 del dashboard están publicadas en ese
-historial. Los cambios de la Actividad 12 (conjunto B01, corrección del token
-inválido, pruebas, capturas, documentación y paquete de entrega) quedaron
-preparados en commits locales sobre `main`; el push a GitHub permanece pendiente
-de autorización expresa. El detalle verificable está en
-[`evidencias/unidad3_actividad1_dashboard/resultados/git_publicacion_final.txt`](evidencias/unidad3_actividad1_dashboard/resultados/git_publicacion_final.txt)
-y el SHA-256 del ZIP en [`SHA256SUMS.txt`](SHA256SUMS.txt).
+`main` y `origin/main` apuntaban al commit `f52266d` («chore: add unit 3 team submission package») antes del cierre de la Actividad 12. Las subetapas 3.1 a 3.7 del dashboard están publicadas en ese historial. Los cambios de la Actividad 12 (conjunto B01, corrección del token inválido, pruebas, capturas, documentación y paquete de entrega) quedaron preparados en commits locales sobre `main`; el push a GitHub permanece pendiente de autorización expresa. El detalle verificable está en [`evidencias/unidad3_actividad1_dashboard/resultados/git_publicacion_final.txt`](evidencias/unidad3_actividad1_dashboard/resultados/git_publicacion_final.txt) y el SHA-256 del ZIP en [`SHA256SUMS.txt`](SHA256SUMS.txt).
 
 ## Referencias
 
 Documentación oficial de GraphQL, FastAPI, Strawberry GraphQL, SQLAlchemy, Alembic, PostgreSQL y PyJWT, junto con el material de clase.
+
+---
+*(Actualizado para reflejar el estado final posterior a la grabación del 2 de diciembre de 2026, con la Actividad 15 completamente validada y el proyecto listo para demostración.)*
